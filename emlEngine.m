@@ -4,10 +4,9 @@ classdef emlEngine < handle
 	% The original article "All elementary functions from a single operator" by
 	% Andrzej Odrzywołek is available here: <https://arxiv.org/html/2603.21852v2>
 	%
-	% obj = emlEngine() creates an EML calculation engine and prepares
-	% identity patterns for two- and four-button calculators.
-	% The result uses base MATLAB double arithmetic. And yes: the result
-	% really is generated using only exp(), subtraction, and log()!
+	% obj = emlEngine() creates an EML calculation engine and prepares identity
+	% patterns for two- and four-button calculators. The result uses base
+	% MATLAB double arithmetic, generated using only exp(), minus(), and log()!
 	% As a result some corner-case values can return Inf or NaN or similar
 	% values: this is simply due to the mathematical identities used.
 	%

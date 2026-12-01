@@ -17,8 +17,8 @@ The two calculator configurations are:
 
 | Calculator | Available buttons | Primitive operation |
 |---|---|---|
-| Two-button | `1`, `EML` | `EML(a,b) = exp(a) - log(b)` |
-| Four-button | `1`, `-`, `exp`, `ln` | One, subtraction, exponential and natural logarithm |
+| Two-button | `1`, `EML` | One, EML(a,b) = exp(a)-log(b) |
+| Four-button | `1`, `-`, `exp`, `ln` | One, subtraction, exponential, and natural logarithm |
 
 Using these primitives, the engine builds expressions for familiar operations such as addition, multiplication, division, powers, trigonometric functions and hyperbolic functions.
 
@@ -41,7 +41,7 @@ The interface also includes example expressions to make experimentation easier.
 
 ## Numerical limitations and expectations
 
-The calculator is impractical. Its purpose is to demonstrate and explore an interesting mathematical idea, not to provide dependable numerical computation.
+The calculator's purpose is to demonstrate and explore an interesting mathematical idea, not to provide dependable numerical computation.
 
 The engine evaluates expressions using MATLAB's standard double-precision floating-point arithmetic. Although the mathematical identities are valid under their appropriate assumptions, their numerical implementations can behave poorly in floating-point arithmetic.
 
