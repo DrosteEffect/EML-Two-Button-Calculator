@@ -274,7 +274,7 @@ assert(~isempty(idx),...
 %
 nma = abs(registry(idx).NARGS);
 assert(numel(tree.args)==nma,...
-	'SC:emlEngine:StandardTree:InvalidArity', ...
+	'SC:emlEngine:StandardTree:InvalidArity',...
 	'Unexpected number of arguments for operation "%s".',tree.op);
 %
 for kk = 1:numel(tree.args)
@@ -282,8 +282,8 @@ for kk = 1:numel(tree.args)
 	if isstruct(arg)
 		emlValidateStandardTree(arg,registry);
 	else
-		assert(isnumeric(arg) || ischar(arg) || islogical(arg), ...
-			'SC:emlEngine:StandardTree:InvalidArgument', ...
+		assert(isnumeric(arg) || ischar(arg) || islogical(arg),...
+			'SC:emlEngine:StandardTree:InvalidArgument',...
 			'Invalid standard-tree argument.');
 	end
 end
@@ -364,20 +364,20 @@ for kk = 1:numel(tkn)
 		switch lower(opt)
 			case {'-','sub'}
 				assert(numel(stc)>=2, ...
-					'SC:emlEngine:ParseRPN:NotTwoOperandsSubtract', ...
+					'SC:emlEngine:ParseRPN:NotTwoOperandsSubtract',...
 					'Subtraction requires at least two stack operands.');
-				b = stc{end};
-				a = stc{end-1};
+				ar1 = stc{end-1};
+				ar2 = stc{end};
 				stc(end) = [];
-				stc{end} = emlNode('sub',a,b);
+				stc{end} = emlNode('sub',ar1,ar2);
 			case 'exp'
 				assert(~isempty(stc), ...
-					'SC:emlEngine:ParseRPN:NotOneOperandExp', ...
+					'SC:emlEngine:ParseRPN:NotOneOperandExp',...
 					'Exp requires at least one stack operand.');
 				stc{end} = emlNode('exp',stc{end});
 			case {'ln','log'}
 				assert(~isempty(stc), ...
-					'SC:emlEngine:ParseRPN:NotOneOperandLn', ...
+					'SC:emlEngine:ParseRPN:NotOneOperandLn',...
 					'Ln requires at least one stack operand.');
 				stc{end} = emlNode('log',stc{end});
 			otherwise
@@ -390,10 +390,10 @@ for kk = 1:numel(tkn)
 				assert(numel(stc)>=2, ...
 					'SC:emlEngine:ParseRPN:NotTwoOperandsEML', ...
 					'EML requires at least two stack operands.');
-				b = stc{end};
-				a = stc{end-1};
+				ar1 = stc{end-1};
+				ar2 = stc{end};
 				stc(end) = [];
-				stc{end} = emlNode('eml',a,b);
+				stc{end} = emlNode('eml',ar1,ar2);
 			otherwise
 				error('SC:emlEngine:ParseRPN:UnknownToken',...
 					'Token "%s" is not available in two-button mode.',opt)
@@ -1240,13 +1240,11 @@ function index = emlIndexCalcTree(tree)
 % The postorder vector lists every node after all its descendants, so a
 % single forward pass over it is sufficient for bottom-up recognition.
 %
-blank = struct('op','','children',zeros(1,0),'parent',0,...
-	'subtreeSize',0,'subtreeDepth',0);
+blank = struct('op','','children',zeros(1,0),'parent',0,'subtreeSize',0,'subtreeDepth',0);
 nodes = repmat(blank,0,1);
 postorder = zeros(1,0);
 [nodes,postorder,root] = emlIndexCalcNode(tree,0,nodes,postorder);
-index = struct('nodes',nodes,'root',root,...
-	'preorder',1:numel(nodes),'postorder',postorder);
+index = struct('nodes',nodes,'root',root,'preorder',1:numel(nodes),'postorder',postorder);
 %
 end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%emlIndexCalcTree
@@ -1254,20 +1252,17 @@ function [nodes,postorder,idx] = emlIndexCalcNode(tree,parent,nodes,postorder)
 % Recursive worker for emlIndexCalcTree; preserves the source tree.
 %
 idx = numel(nodes)+1;
-node = struct('op',tree.op,'children',zeros(1,numel(tree.args)),...
-	'parent',parent,'subtreeSize',1,'subtreeDepth',1);
+node = struct('op',tree.op,'children',zeros(1,numel(tree.args)),'parent',parent,'subtreeSize',1,'subtreeDepth',1);
 nodes(idx,1) = node;
 %
 for kk = 1:numel(tree.args)
 	assert(isstruct(tree.args{kk}) && isscalar(tree.args{kk}),...
 		'SC:emlEngine:Index:InvalidChild',...
 		'Calculator tree arguments must be scalar child nodes.');
-	[nodes,postorder,child] = emlIndexCalcNode(...
-		tree.args{kk},idx,nodes,postorder);
+	[nodes,postorder,child] = emlIndexCalcNode(tree.args{kk},idx,nodes,postorder);
 	nodes(idx).children(kk) = child;
 	nodes(idx).subtreeSize = nodes(idx).subtreeSize+nodes(child).subtreeSize;
-	nodes(idx).subtreeDepth = max(nodes(idx).subtreeDepth,...
-		1+nodes(child).subtreeDepth);
+	nodes(idx).subtreeDepth = max(nodes(idx).subtreeDepth,1+nodes(child).subtreeDepth);
 end
 %
 postorder(end+1) = idx;
@@ -1315,14 +1310,12 @@ for kk = 1:numel(index.postorder)
 			% the primary ranking criterion, and is independent of AST size.
 			need = catalogue(catIndex).argumentCount;
 			captures = cell(1,0);
-			[matched,captures] = emlMatchIndexedPattern(...
-				catalogue(catIndex).pattern,index,nodeIndex,captures);
+			[matched,captures] = emlMatchIndexedPattern(catalogue(catIndex).pattern,index,nodeIndex,captures);
 			if ~matched
 				continue
 			end
 			%
-			if need>0 && (numel(captures)<need || ...
-					any(cellfun('isempty',captures(1:need))))
+			if need>0 && (numel(captures)<need || any(cellfun('isempty',captures(1:need))))
 				continue
 			end
 			%
@@ -1332,8 +1325,7 @@ for kk = 1:numel(index.postorder)
 			valid = true;
 			for jj = 1:need
 				capturedIndex = captures{jj};
-				if isempty(capturedIndex) || capturedIndex<1 || ...
-						capturedIndex>nNode || isempty(recognised{capturedIndex})
+				if isempty(capturedIndex) || capturedIndex<1 || capturedIndex>nNode || isempty(recognised{capturedIndex})
 					valid = false;
 					break
 				end
@@ -1355,15 +1347,9 @@ for kk = 1:numel(index.postorder)
 			%   3. shortest fully formatted standard expression;
 			%   4. earliest deterministic catalogue entry.
 			better = candidateCalculatorNodes>bestCalculatorNodes || ...
-				(candidateCalculatorNodes==bestCalculatorNodes && ...
-				candidateNodes<bestStandardNodes) || ...
-				(candidateCalculatorNodes==bestCalculatorNodes && ...
-				candidateNodes==bestStandardNodes && ...
-				candidateTextLength<bestTextLength) || ...
-				(candidateCalculatorNodes==bestCalculatorNodes && ...
-				candidateNodes==bestStandardNodes && ...
-				candidateTextLength==bestTextLength && ...
-				catIndex<bestCatalogueIndex);
+				(candidateCalculatorNodes==bestCalculatorNodes && candidateNodes<bestStandardNodes) || ...
+				(candidateCalculatorNodes==bestCalculatorNodes && candidateNodes==bestStandardNodes && candidateTextLength<bestTextLength) || ...
+				(candidateCalculatorNodes==bestCalculatorNodes && candidateNodes==bestStandardNodes && candidateTextLength==bestTextLength && catIndex<bestCatalogueIndex);
 			if better
 				best = candidate;
 				bestCalculatorNodes = candidateCalculatorNodes;
@@ -1396,8 +1382,7 @@ for kk = 1:numel(index.postorder)
 			recognised{nodeIndex} = emlNode(node.op,args{:});
 		else
 			% The two-button EML primitive is exp(lhs)-log(rhs).
-			recognised{nodeIndex} = emlNode('sub',...
-				emlNode('exp',args{1}),emlNode('log',args{2}));
+			recognised{nodeIndex} = emlNode('sub',emlNode('exp',args{1}),emlNode('log',args{2}));
 		end
 	end
 end
@@ -1496,9 +1481,7 @@ needs = needs(ord);
 %
 % Keep a self-describing catalogue alongside the legacy parallel outputs.
 % This lets the recogniser migrate in stages without changing its caller yet.
-blank = struct('operation','','pattern',[],'argumentCount',0,...
-	'standardNodeCount',0,'calculatorNodeCount',0,...
-	'placeholderIndices',[],'rootOperation','','rootArity',0);
+blank = struct('operation','','pattern',[],'argumentCount',0,'standardNodeCount',0,'calculatorNodeCount',0,'placeholderIndices',[],'rootOperation','','rootArity',0);
 catalogue = repmat(blank,size(ops));
 for kk = 1:numel(ops)
 	indices = unique(emlPlaceholderIndices(patterns{kk}),'stable');
@@ -1662,8 +1645,7 @@ if strcmp(tree.op,'num')
 	% Numeric text is the only source of decimal points in formatted output.
 	% Keep it as a single validated numeric token.
 	out = tree.args{2};
-	assert(ischar(out) && isrow(out) && ...
-		~isempty(regexp(out,'^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$','once')),...
+	assert(ischar(out) && isrow(out) && ~isempty(regexp(out,'^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$','once')),...
 		'SC:emlEngine:FormatStandard:InvalidNumber',...
 		'Invalid numeric text in standard tree.');
 	rgP = 9;
